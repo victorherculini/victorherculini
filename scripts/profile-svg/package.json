@@ -1,0 +1,12 @@
+{
+  "name": "profile-svg",
+  "private": true,
+  "description": "Fonts and map data used to generate the profile SVGs in /assets",
+  "dependencies": {
+    "@fontsource-variable/hubot-sans": "5.3.1",
+    "@fontsource-variable/mona-sans": "5.3.1",
+    "@fontsource/monaspace-neon": "5.3.1",
+    "@fontsource/monaspace-radon": "5.3.1",
+    "world-atlas": "2.0.2"
+  }
+}
