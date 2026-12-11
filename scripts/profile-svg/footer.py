@@ -1,4 +1,4 @@
-"""Footer: the build-to-grow thread, the motto and the signature."""
+"""Footer: a thread from teal to orange (from what gets built to what goes live), the motto and the signature."""
 from lib import Doc, W, fmt, smil, fade
 from styles import st
 
@@ -13,7 +13,7 @@ def build_footer(t):
         '<stop offset=".8" stop-color="%s"/><stop offset="1" stop-color="%s" stop-opacity="0"/></linearGradient>' % (
             t["fg"], t["fg"], t["fg"]))
     o = ['<rect x="0" y="14" width="%d" height="1.5" fill="url(#thread)" opacity=".6"/>' % W]
-    # a short light travels the thread from build to grow
+    # a short light travels the thread, from built to live
     TP = 7.0
     o.append('<rect y="13.5" width="120" height="2.5" fill="url(#spark)" x="-120" opacity="0">%s%s</rect>' % (
         smil("x", [(0, -120), (.5, -120), (3.4, W, "io")], TP),

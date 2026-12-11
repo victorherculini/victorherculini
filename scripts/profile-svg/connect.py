@@ -15,9 +15,9 @@ BW, BH, DEPTH = 268, 56, 6
 
 
 def build_connect(t):
-    doc = Doc(W, 100, "Get in touch", "Have something to build or sell? Let's talk.")
+    doc = Doc(W, 100, "Get in touch", "Have an idea? Let's build it.")
     s, _ = heading(doc, t, "Get in touch")
-    s2, _ = doc.text(st("body"), "Have something to build or sell? Let’s talk.", 0, 86, 17, t["fg2"])
+    s2, _ = doc.text(st("body"), "Have an idea? Let’s build it.", 0, 86, 17, t["fg2"])
     doc.add(s, s2)
     return doc
 

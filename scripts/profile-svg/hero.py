@@ -1,8 +1,11 @@
 """Hero: the name, built like a typeface drawing, over a 20 s film of the workflow.
 
-Film chapters = the four workflow steps (Idea, Prompt, Build, Ship):
-an idea, a prompt, AI building a coffee store with Pix checkout, then deploy, ads and orders.
+Film chapters = the four workflow steps (Idea, Prompt, Build, Ship): an idea, a prompt, AI building
+"ponto" (a made-up live bus map for São Carlos), then the launch, the first riders and the arrival
+alerts going out.
 """
+import math
+
 from lib import Doc, W, fmt, smil, steps, fade, move, scale, rr, wrap
 from styles import st
 from theme import FILM as F
@@ -66,8 +69,11 @@ def chrome_bar(doc):
     return "".join(out)
 
 
+IDEA = "nobody knows when the next bus comes."
+
+
 def scene_idea(doc):
-    txt = "small coffee roasters can't sell online."
+    txt = IDEA
     size, base = 23, 208
     hand = st("hand")
     runs, w = hand.glyph_runs(txt, size)
@@ -77,8 +83,8 @@ def scene_idea(doc):
     doc.defs_add('<clipPath id="%s"><rect x="%s" y="%s" height="44" width="0">%s</rect></clipPath>' % (
         cid, fmt(x0 - 6), base - 30,
         smil("width", [(0, 0), (0.35, 0), (2.35, w + 12, "soft"), (END, w + 12), (END + 0.01, 0, "lin")], T)))
-    # orange scribble under "sell online"
-    i0 = txt.index("sell")
+    # orange scribble under "when the next bus comes"
+    i0 = txt.index("when")
     sx0 = x0 + runs[i0][2] - 2
     sx1 = x0 + w - hand.width(".", size) + 2
     y = base + 9
@@ -92,7 +98,7 @@ def scene_idea(doc):
     return grp(body, 0.05, 3.15, d=0.3, fo=0.35)
 
 
-PROMPT = "Build an online store for a coffee roaster, with Pix checkout."
+PROMPT = "Build a live bus tracker for São Carlos, with arrival alerts."
 
 
 def scene_prompt(doc):
@@ -147,14 +153,14 @@ def scene_prompt(doc):
 
 
 CODE = [
-    [("export ", "kw"), ("default ", "kw"), ("function ", "kw"), ("Store", "ident"), ("() {", "punc")],
-    [("  const ", "kw"), ("coffees ", "ident"), ("= ", "punc"), ("useProducts", "ident"), ("(", "punc"), ('"coffee"', "s"), (")", "punc")],
+    [("export ", "kw"), ("default ", "kw"), ("function ", "kw"), ("Ponto", "ident"), ("() {", "punc")],
+    [("  const ", "kw"), ("buses ", "ident"), ("= ", "punc"), ("useLiveBuses", "ident"), ("(", "punc"), ('"sao-carlos"', "s"), (")", "punc")],
     [("  return ", "kw"), ("(", "punc")],
-    [("    <", "punc"), ("Shop ", "tag"), ("brand", "attr"), ("=", "punc"), ('"torra"', "s"), (">", "punc")],
-    [("      <", "punc"), ("Hero ", "tag"), ("title", "attr"), ("=", "punc"), ('"Café especial"', "s"), (" />", "punc")],
-    [("      <", "punc"), ("Grid ", "tag"), ("items", "attr"), ("={", "punc"), ("coffees", "ident"), ("} />", "punc")],
-    [("      <", "punc"), ("Checkout ", "tag"), ("pay", "attr"), ("={", "punc"), ('["pix", "card"]', "s"), ("} />", "punc")],
-    [("    </", "punc"), ("Shop", "tag"), (">", "punc")],
+    [("    <", "punc"), ("Map ", "tag"), ("city", "attr"), ("=", "punc"), ('"São Carlos"', "s"), (">", "punc")],
+    [("      <", "punc"), ("Route ", "tag"), ("line", "attr"), ("=", "punc"), ('"1"', "s"), (" stops", "attr"), ("={", "punc"), ("stops", "ident"), ("} />", "punc")],
+    [("      <", "punc"), ("Bus ", "tag"), ("data", "attr"), ("={", "punc"), ("buses", "ident"), ("} ", "punc"), ("follow", "attr"), (" />", "punc")],
+    [("      <", "punc"), ("Alert ", "tag"), ("before", "attr"), ("=", "punc"), ('"2 min"', "s"), (" push", "attr"), (" />", "punc")],
+    [("    </", "punc"), ("Map", "tag"), (">", "punc")],
     [("  )", "punc")],
     [("}", "punc")],
 ]
@@ -167,7 +173,7 @@ def scene_build(doc):
     panel = rr(20, 112, 380, 236, 12, fill=F["panel"], stroke=F["line"])
     tabs = []
     tx = 34
-    for i, name in enumerate(["store.tsx", "checkout.ts", "pix.ts"]):
+    for i, name in enumerate(["ponto.tsx", "eta.ts", "push.ts"]):
         s, tw = doc.text(code, name, tx, 130.5, 11, F["fg"] if i == 0 else F["fg3"])
         tabs.append(s)
         if i == 0:
@@ -210,7 +216,7 @@ def scene_build(doc):
     out.append(grp(panel, 7.45, END, d=.4, dy=10))
     out.append(grp(code_content, 7.6, 13.35, d=.3, fo=.3))
 
-    # ---- preview (browser + coffee store)
+    # ---- preview (browser + the app)
     out.append(grp(browser(doc), 7.55, END, d=.4, dy=10))
     return "".join(out)
 
@@ -234,8 +240,8 @@ def browser(doc):
     cid = doc.uid("pg")
     doc.defs_add('<clipPath id="%s"><path d="M%s %sH%sV%sa11 11 0 0 1 -11 11H%sa11 11 0 0 1 -11 -11Z"/></clipPath>' % (
         cid, X + 1, Y + 24, X + 409, Y + 224, X + 12))
-    page = ['<rect x="%s" y="%s" width="408" height="212" fill="%s"/>' % (X + 1, Y + 24, F["cream"])]
-    page.append(store(doc, X, Y))
+    page = ['<rect x="%s" y="%s" width="408" height="212" fill="%s"/>' % (X + 1, Y + 24, F["card"])]
+    page.append(app(doc, X, Y))
     # build scan beam
     beam_id = doc.uid("bm")
     doc.defs_add('<linearGradient id="%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s" stop-opacity="0"/>'
@@ -254,71 +260,117 @@ def wire(x, y, w, h, r, t0, t1):
     return grp(s, t0, t1, d=.18, fo=.25)
 
 
-def bag(cx, top, label, accent):
-    """Small coffee bag illustration (34 x 40)."""
-    x = cx - 15
-    return (
-        '<path d="M%s %sh30l2 36a3 3 0 0 1 -3 3h-28a3 3 0 0 1 -3 -3z" fill="%s"/>' % (fmt(x), fmt(top + 3), F["kraft"])
-        + '<path d="M%s %sh30v-4l-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6z" fill="%s"/>' % (
-            fmt(x), fmt(top + 4), F["kraft2"])
-        + rr(x + 6, top + 14, 18, 16, 2.5, fill=label)
-        + '<ellipse cx="%s" cy="%s" rx="3.6" ry="5" fill="%s" transform="rotate(25 %s %s)"/>' % (
-            fmt(cx), fmt(top + 22), accent, fmt(cx), fmt(top + 22))
-        + '<path d="M%s %sq1.4 2.6 0 6" stroke="%s" stroke-width=".9" transform="rotate(25 %s %s)"/>' % (
-            fmt(cx), fmt(top + 19), label, fmt(cx), fmt(top + 22))
-    )
+# the app on screen: a bus leaves the depot and drives the route to the rider's stop
+ROUTE = [(800, 182), (724, 182), (724, 228), (590, 228), (590, 268), (482, 268)]
+STOPS = [(762, 182), (656, 228), (590, 250)]
+BUS_GO, BUS_IN = 10.8, 17.4
+ETA = [(10.45, "4 min"), (12.6, "3 min"), (14.6, "2 min"), (16.3, "1 min"), (BUS_IN, "Chegando")]
 
 
-def store(doc, X, Y):
+def bus_keys():
+    seg = [math.dist(a, b) for a, b in zip(ROUTE, ROUTE[1:])]
+    total, acc = sum(seg), 0.0
+    keys = [(0, ROUTE[0]), (BUS_GO, ROUTE[0])]
+    for p, n in zip(ROUTE[1:], seg):
+        acc += n
+        keys.append((BUS_GO + (BUS_IN - BUS_GO) * acc / total, p, "lin"))
+    return keys + [(END, ROUTE[-1]), (END + .01, ROUTE[0], "lin")]
+
+
+def at(keys, t):
+    """Where a linear move() timeline is at time t."""
+    prev = keys[0]
+    for k in keys[1:]:
+        if t < k[0]:
+            f = (t - prev[0]) / (k[0] - prev[0])
+            return tuple(a + (b - a) * f for a, b in zip(prev[1], k[1]))
+        prev = k
+    return prev[1]
+
+
+def bus_glyph(cx, cy, body, glass):
+    return (rr(cx - 3.4, cy - 4, 6.8, 7.6, 1.6, fill=body)
+            + rr(cx - 2.4, cy - 3, 4.8, 2.5, .6, fill=glass)
+            + '<path d="M%s %sh1.3M%s %sh1.3" stroke="%s" stroke-width="1" stroke-linecap="round"/>' % (
+                fmt(cx - 2), fmt(cy + 1.7), fmt(cx + .7), fmt(cy + 1.7), glass))
+
+
+def app(doc, X, Y):
     o = []
-    ui, uis, uib = st("ui"), st("ui_s"), st("ui_b")
-    # nav
-    o.append(wire(X + 9, Y + 29, 392, 18, 5, 8.05, 8.6))
-    nav = []
-    s, _ = doc.text(st("logo"), "torra", X + 14, Y + 42.5, 13.5, F["espresso"])
-    nav.append(s)
-    links = ["Cafés", "Assinatura", "Contato"]
-    nx = X + 378 - sum(ui.width(n, 9) for n in links) - 12 * (len(links) - 1)
-    for name in links:
-        s, w = doc.text(ui, name, nx, Y + 41.5, 9, F["espresso2"])
-        nav.append(s)
-        nx += w + 12
-    nav.append('<path d="M%s %sh2l1.6 6.4h6.3l1.3-4.6h-8.6" stroke="%s" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>' % (
-        fmt(X + 388), fmt(Y + 33.8), F["espresso"]))
-    o.append(grp("".join(nav), 8.45, END, d=.3))
-    # banner
-    o.append(wire(X + 9, Y + 52, 392, 76, 9, 8.5, 9.1))
-    gid = doc.uid("es")
-    doc.defs_add('<linearGradient id="%s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>' % (
-        gid, F["espresso2"], F["espresso"]))
-    ban = [rr(X + 9, Y + 52, 392, 76, 9, fill="url(#%s)" % gid)]
-    s, _ = doc.text(uib, "Café especial,", X + 24, Y + 78, 15.5, F["cream"])
-    ban.append(s)
-    s, _ = doc.text(uib, "direto do produtor.", X + 24, Y + 96, 15.5, F["cream"])
-    ban.append(s)
-    bw = uib.width("Comprar", 8.5) + 22
-    ban.append(rr(X + 24, Y + 104, bw, 16, 8, fill=F["orange"]))
-    s, _ = doc.text(uib, "Comprar", X + 24 + bw / 2, Y + 115, 8.5, "#ffffff", anchor="middle")
-    ban.append(s)
-    for (bx, by, rot, c) in [(330, 80, 30, F["kraft"]), (356, 98, -20, F["orange"]), (318, 107, 70, F["kraft2"]), (372, 70, 50, F["kraft2"])]:
-        ban.append('<g transform="translate(%s %s) rotate(%s)"><ellipse rx="8" ry="11" fill="%s"/><path d="M0 -8q3 8 0 16" stroke="%s" stroke-width="1.3"/></g>' % (
-            X + bx, Y + by, rot, c, F["espresso"]))
-    o.append(grp("".join(ban), 8.95, END, d=.35))
-    # products
-    items = [("Bourbon Amarelo", "R$ 49,90", F["teal"]), ("Catuaí Vermelho", "R$ 54,90", F["orange"]), ("Mundo Novo", "R$ 62,00", F["cream"])]
-    for i, (name, price, lab) in enumerate(items):
-        cx = X + 9 + i * 134
-        t0 = 9.35 + i * .22
-        o.append(wire(cx, Y + 135, 124, 94, 9, t0, t0 + .55))
-        c = [rr(cx, Y + 135, 124, 94, 9, fill=F["card"], stroke=F["card_line"])]
-        c.append(bag(cx + 62, Y + 141, lab, F["espresso"] if lab != F["cream"] else F["kraft2"]))
-        s, _ = doc.text(uis, name, cx + 10, Y + 199, 9.5, F["espresso"])
-        c.append(s)
-        s, _ = doc.text(uib, price, cx + 10, Y + 214, 9.5, F["orange"])
-        c.append(s)
-        c.append('<circle cx="%s" cy="%s" r="8" fill="%s"/><path d="M%s %sh6M%s %sv6" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>' % (
-            cx + 108, Y + 210, F["espresso"], cx + 105, Y + 210, cx + 108, Y + 207))
-        o.append(grp("".join(c), t0 + .45, END, d=.3, dy=4))
+    ui, uib = st("ui"), st("ui_b")
+    # header: logo and search
+    o.append(wire(X + 9, Y + 29, 392, 17, 5, 8.05, 8.6))
+    hd = ['<rect x="%s" y="%s" width="408" height="1" fill="%s"/>' % (X + 1, Y + 50, F["card_line"])]
+    px, py = X + 16, Y + 37.5
+    hd.append('<path d="M%s %sa4.4 4.4 0 0 1 4.4 4.4c0 3.1-4.4 7-4.4 7s-4.4-3.9-4.4-7a4.4 4.4 0 0 1 4.4-4.4z" fill="%s"/>'
+              '<circle cx="%s" cy="%s" r="1.6" fill="%s"/>' % (fmt(px), fmt(py - 5.6), F["route"], fmt(px), fmt(py - 1.2), F["card"]))
+    s, _ = doc.text(st("logo"), "ponto", X + 25, Y + 42, 13, F["ink"])
+    hd.append(s)
+    hd.append(rr(X + 272, Y + 29.5, 128, 15, 7.5, fill=F["map_land"]))
+    hd.append('<circle cx="%s" cy="%s" r="2.6" stroke="%s" stroke-width="1.1"/><path d="M%s %sl2 2" stroke="%s" stroke-width="1.1" stroke-linecap="round"/>' % (
+        fmt(X + 282), fmt(Y + 36.6), F["muted"], fmt(X + 283.9), fmt(Y + 38.5), F["muted"]))
+    s, _ = doc.text(ui, "Para onde?", X + 290, Y + 40.2, 8.5, F["muted"])
+    hd.append(s)
+    o.append(grp("".join(hd), 8.45, END, d=.3))
+
+    # map: blocks, parks, a lake, streets and the main avenue
+    o.append(wire(X + 9, Y + 56, 392, 172, 9, 8.5, 9.1))
+    mp = ['<rect x="%s" y="%s" width="408" height="185" fill="%s"/>' % (X + 1, Y + 51, F["map_land"])]
+    mp.append(rr(597, 189, 52, 33, 5, fill=F["map_park"]))
+    mp.append(rr(731, 235, 63, 27, 5, fill=F["map_park"]))
+    mp.append('<path d="M706 304c16-12 66-15 92-4 17 7 14 24-5 30-29 9-71 6-89-5-10-7-8-14 2-21z" fill="%s"/>' % F["map_water"])
+    mp.append('<path d="M%s 182H825M%s 228H825M%s 268H825M%s 312H690M482 163V348M590 163V348M656 163V348M724 163V292M800 163V292" '
+              'stroke="%s" stroke-width="4"/>' % (X + 1, X + 1, X + 1, X + 1, F["map_road"]))
+    mp.append('<path d="M436 348L706 163" stroke="%s" stroke-width="6.5"/>' % F["map_avenue"])
+    o.append(grp("".join(mp), 8.95, END, d=.35))
+
+    # the route draws itself, then the stops pop in (the last one is the rider's)
+    d = "M" + "L".join("%s %s" % p for p in ROUTE)
+    route = []
+    for color, width in (("#ffffff", 8), (F["route"], 4)):
+        route.append('<path d="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round" stroke-linecap="round" pathLength="1" '
+                     'stroke-dasharray="1 1" stroke-dashoffset="0">%s</path>' % (
+                         d, color, width, smil("stroke-dashoffset", [(0, 1), (9.4, 1), (10.35, 0, "soft"), (END, 0), (END + .01, 1, "lin")], T)))
+    o.append(grp("".join(route), 9.3, END, d=.1))
+    for i, (sx, sy) in enumerate(STOPS + [ROUTE[-1]]):
+        t0 = 9.55 + i * .2
+        home = i == len(STOPS)
+        dot = '<circle r="%s" fill="#ffffff" stroke="%s" stroke-width="%s"/>' % (
+            4.6 if home else 3.2, F["orange"] if home else F["route"], 2.2 if home else 1.6)
+        pop = scale([(0, .01), (t0, .01), (t0 + .35, 1, "back"), (END, 1), (END + .01, .01, "lin")], T)
+        o.append('<g transform="translate(%s %s)"><g>%s%s</g></g>' % (fmt(sx), fmt(sy), pop, dot))
+    hx, hy = ROUTE[-1]
+    o.append('<circle cx="%s" cy="%s" r="5" stroke="%s" stroke-width="1.6" opacity="0">%s%s</circle>' % (
+        fmt(hx), fmt(hy), F["orange"],
+        smil("r", [(0, 5), (BUS_IN, 5), (BUS_IN + 1.0, 17, "out"), (T, 17)], T),
+        fade([(0, 0), (BUS_IN, 0), (BUS_IN + .05, .9, "lin"), (BUS_IN + 1.0, 0, "out")], T)))
+
+    # the bus
+    keys = bus_keys()
+    bx, by = at(keys, POSTER)
+    marker = ('<circle r="12" fill="%s" fill-opacity=".2">%s</circle>' % (F["route"], smil("r", [(0, 10), (.7, 14), (1.4, 10)], 1.4))
+              + '<circle r="8.2" fill="%s" stroke="#ffffff" stroke-width="2"/>' % F["route"]
+              + bus_glyph(0, 0, "#ffffff", F["route"]))
+    o.append(grp('<g transform="translate(%s %s)">%s%s</g>' % (fmt(bx), fmt(by), move(keys, T), marker), 10.6, END, d=.25))
+
+    # next-bus card
+    cx, cy, cw, ch = X + 10, Y + 180, 214, 46
+    o.append(wire(cx, cy, cw, ch, 9, 10.0, 10.55))
+    c = [rr(cx, cy + 2, cw, ch, 9, fill=F["ink"], fill_opacity=.1), rr(cx, cy, cw, ch, 9, fill=F["card"], stroke=F["card_line"])]
+    c.append(rr(cx + 10, cy + 11, 24, 24, 6, fill=F["route"]))
+    s, _ = doc.text(uib, "1", cx + 22, cy + 27.6, 13, "#ffffff", anchor="middle")
+    c.append(s)
+    s, _ = doc.text(uib, "Centro – UFSCar", cx + 42, cy + 20.5, 10.5, F["ink"])
+    c.append(s)
+    s, _ = doc.text(ui, "Ponto Catedral", cx + 42, cy + 34, 9, F["muted"])
+    c.append(s)
+    s, _ = doc.text(ui, "Próximo ônibus", cx + cw - 10, cy + 17, 8, F["muted"], anchor="end")
+    c.append(s)
+    for j, (t0, v) in enumerate(ETA):
+        t1 = ETA[j + 1][0] if j + 1 < len(ETA) else END
+        s, _ = doc.text(uib, v, cx + cw - 10, cy + 35, 14, F["orange"] if t0 == BUS_IN else F["ink"], anchor="end")
+        c.append('<g opacity="%d">%s%s</g>' % (vis(t0, t1), steps("opacity", [(0, 0), (t0, 1), (t1, 0)], T), s))
+    o.append(grp("".join(c), 10.45, END, d=.3, dy=4))
     return "".join(o)
 
 
@@ -336,75 +388,77 @@ def scene_ship(doc):
     out = []
     ui, uim, uis = st("ui"), st("ui_m"), st("ui_s")
     # deploy banner (takes the prompt's place)
-    s, tw = doc.text(uim, "Deployed. Your store is live.", 0, 0, 13, F["fg"])
+    msg = "Deployed. ponto is live."
+    s, tw = doc.text(uim, msg, 0, 0, 13, F["fg"])
     bw = tw + 58
     bx = W / 2 - bw / 2
     ban = [rr(bx, 52, bw, 44, 22, fill=F["panel2"], stroke=F["line2"])]
     ban.append('<circle cx="%s" cy="74" r="10" fill="%s"/>' % (fmt(bx + 24), F["teal"]))
     ban.append('<path d="M%s 74.2l3 3 5.6-5.8" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' % (fmt(bx + 19.3), F["bg"]))
-    s, _ = doc.text(uim, "Deployed. Your store is live.", bx + 42, 78.6, 13, F["fg"])
+    s, _ = doc.text(uim, msg, bx + 42, 78.6, 13, F["fg"])
     ban.append(s)
     out.append(grp("".join(ban), 12.95, END, d=.35, dy=-6))
 
-    # growth panel (replaces the code)
+    # release panel (replaces the code)
     g = []
-    s, _ = doc.text(uis, "Campaigns", 36, 138, 12, F["fg"])
+    s, _ = doc.text(uis, "Release", 36, 138, 12, F["fg"])
     g.append(s)
-    s, _ = doc.text(ui, "turned on", 384, 138, 11, F["fg3"], anchor="end")
+    s, _ = doc.text(st("code"), "v1.0", 384, 138, 11, F["fg3"], anchor="end")
     g.append(s)
-    for j, (name, t_on) in enumerate([("Meta Ads", 14.0), ("Google Ads", 14.4)]):
+    for j, (name, t_on) in enumerate([("Web", 14.0), ("iOS and Android", 14.4)]):
         y = 166 + j * 26
         s, _ = doc.text(ui, name, 36, y, 12, F["fg2"])
         g.append(s)
         g.append(toggle(358, y - 11, t_on))
     g.append('<rect x="36" y="206" width="350" height="1" fill="%s"/>' % F["line"])
-    s, _ = doc.text(ui, "Orders today", 36, 228, 11.5, F["fg2"])
+    s, _ = doc.text(ui, "Riders today", 36, 228, 11.5, F["fg2"])
     g.append(s)
-    counts = [(13.6, "0"), (15.0, "1"), (16.0, "2"), (17.0, "3")]
+    counts = [(13.6, "0"), (15.0, "38"), (16.0, "112"), (17.0, "207")]
     for j, (t0, c) in enumerate(counts):
         t1 = counts[j + 1][0] if j + 1 < len(counts) else END
-        s, _ = doc.text(st("count"), c, 36, 280, 40, F["fg"])
+        s, cw = doc.text(st("count"), c, 36, 280, 40, F["fg"])
         g.append('<g opacity="%d">%s%s</g>' % (vis(t0, t1), steps("opacity", [(0, 0), (t0, 1), (t1, 0)], T), s))
         if j:
-            s, _ = doc.text(st("ui_b"), "+1", 64, 262, 12, F["orange"])
+            s, _ = doc.text(st("ui_b"), "+%d" % (int(c) - int(counts[j - 1][1])), 36 + cw + 8, 262, 12, F["orange"])
             g.append('<g opacity="0">%s%s</g>' % (fade([(0, 0), (t0, 0), (t0 + .1, 1, "lin"), (t0 + .9, 0, "in")], T),
                                                   '<g>%s%s</g>' % (move([(0, (0, 0)), (t0, (0, 0)), (t0 + .9, (0, -14), "out")], T), s)))
     # sparkline
-    pts = [(118, 300), (150, 296), (178, 298), (206, 284), (236, 288), (262, 268), (292, 272), (318, 250), (346, 244), (384, 226)]
+    pts = [(160, 304), (186, 300), (210, 302), (234, 290), (258, 293), (282, 276), (306, 280), (330, 258), (356, 250), (384, 230)]
     d = "M" + " L".join("%s %s" % p for p in pts)
     area_id = doc.uid("ar")
     doc.defs_add('<linearGradient id="%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s" stop-opacity=".28"/><stop offset="1" stop-color="%s" stop-opacity="0"/></linearGradient>' % (
         area_id, F["orange"], F["orange"]))
-    area = '<path d="%s L384 312 L118 312Z" fill="url(#%s)"/>' % (d, area_id)
+    area = '<path d="%s L384 312 L160 312Z" fill="url(#%s)"/>' % (d, area_id)
     cid = doc.uid("sp")
-    doc.defs_add('<clipPath id="%s"><rect x="114" y="200" height="120" width="%s">%s</rect></clipPath>' % (
-        cid, 274 if POSTER > 17.4 else 200, smil("width", [(0, 0), (14.6, 0), (17.4, 274, "soft"), (END, 274), (END + .01, 0, "lin")], T)))
+    doc.defs_add('<clipPath id="%s"><rect x="156" y="200" height="120" width="%s">%s</rect></clipPath>' % (
+        cid, 232 if POSTER > 17.4 else 166, smil("width", [(0, 0), (14.6, 0), (17.4, 232, "soft"), (END, 232), (END + .01, 0, "lin")], T)))
     g.append('<g clip-path="url(#%s)">%s<path d="%s" stroke="%s" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>' % (
         cid, area, d, F["orange"]))
-    g.append('<path d="M118 312H384" stroke="%s"/>' % F["line"])
+    g.append('<path d="M160 312H384" stroke="%s"/>' % F["line"])
     out.append(grp("".join(g), 13.55, END, d=.4, dy=8))
 
-    # order toasts over the store
-    orders = [("R$ 49,90", 15.0), ("R$ 104,80", 16.0), ("R$ 62,00", 17.0)]
-    for k, (amount, t0) in enumerate(orders):
-        tx, ty = 636, 146
-        card = [rr(tx + 1, ty + 3, 180, 38, 10, fill="#2a1b12", fill_opacity=.12)]
-        card.append(rr(tx, ty, 180, 38, 10, fill="#ffffff", stroke="#eadfd2"))
-        card.append('<circle cx="%s" cy="%s" r="9" fill="%s" fill-opacity=".14"/><circle cx="%s" cy="%s" r="3.6" fill="%s"/>' % (
-            tx + 19, ty + 19, F["orange"], tx + 19, ty + 19, F["orange"]))
-        s, _ = doc.text(st("ui_b"), "New order", tx + 35, ty + 16, 10, F["espresso"])
+    # arrival alerts over the map
+    alerts = [("Linha 1 em 2 min", "Ponto Catedral", 15.0), ("Linha 4 em 6 min", "Ponto USP", 16.0),
+              ("Linha 2 em 1 min", "Ponto Rodoviária", 17.0)]
+    for k, (title, stop, t0) in enumerate(alerts):
+        tx, ty = 636, 168
+        card = [rr(tx + 1, ty + 3, 180, 38, 10, fill=F["ink"], fill_opacity=.12)]
+        card.append(rr(tx, ty, 180, 38, 10, fill=F["card"], stroke=F["card_line"]))
+        card.append(rr(tx + 9, ty + 9, 20, 20, 6, fill=F["route"]))
+        card.append(bus_glyph(tx + 19, ty + 19, "#ffffff", F["route"]))
+        s, _ = doc.text(st("ui_b"), title, tx + 37, ty + 16, 10, F["ink"])
         card.append(s)
-        s, _ = doc.text(ui, "%s via Pix" % amount, tx + 35, ty + 29.5, 9.5, F["muted"])
+        s, _ = doc.text(ui, stop, tx + 37, ty + 29.5, 9.5, F["muted"])
         card.append(s)
-        s, _ = doc.text(ui, "now", tx + 168, ty + 16, 8.5, F["muted"], anchor="end")
+        s, _ = doc.text(ui, "agora", tx + 170, ty + 16, 8.5, F["muted"], anchor="end")
         card.append(s)
         shifts = [(0, (24, 0)), (t0, (24, 0)), (t0 + .45, (0, 0), "out")]
-        for later in orders[k + 1:]:
-            n = len([o for o in orders[k + 1:] if o[1] <= later[1]])
-            shifts.append((later[1], shifts[-1][1]))
-            shifts.append((later[1] + .4, (0, 44 * n), "out"))
+        for later in alerts[k + 1:]:
+            n = len([a for a in alerts[k + 1:] if a[2] <= later[2]])
+            shifts.append((later[2], shifts[-1][1]))
+            shifts.append((later[2] + .4, (0, 44 * n), "out"))
         shifts += [(END, shifts[-1][1]), (END + .01, (24, 0), "lin")]
-        n_post = len([o for o in orders[k + 1:] if o[1] <= POSTER])
+        n_post = len([a for a in alerts[k + 1:] if a[2] <= POSTER])
         static = ' transform="translate(0 %d)"' % (44 * n_post) if POSTER >= t0 else ' transform="translate(24 0)"'
         body = "<g%s>%s%s</g>" % (static, move(shifts, T), "".join(card))
         out.append('<g opacity="%d">%s%s</g>' % (vis(t0, END), fade([(0, 0), (t0, 0), (t0 + .3, 1, "out"), (END, 1), (END + .01, 0, "lin")], T), body))
@@ -463,14 +517,14 @@ def film(doc, oy):
 
 # ------------------------------------------------------------------ header (theme-dependent)
 
-ROLES = "Software developer for web and mobile, AI developer and operator, e-commerce and paid traffic, founder."
+LEAD = "I build software with AI, from idea to launch."
 
 
 def build(theme):
     t = theme
-    FY = 236
+    FY = 205            # the film starts 42 px below the statement's baseline
     H = FY + 444 + 2
-    doc = Doc(W, H, "Victor Herculini. I build software with AI, then I make it sell.",
+    doc = Doc(W, H, "Victor Herculini. " + LEAD,
               "Animated film of the workflow: Idea, Prompt, Build, Ship.")
     o = []
     # live status
@@ -509,11 +563,9 @@ def build(theme):
             tr, d, t["fg"], smil("opacity", [(0, 0), (t0 + 0.55, 0), (t0 + 1.15, 1, "io")], 1, once=True)))
     o.append("".join(ink))
 
-    # statement + roles
-    s, _ = doc.text(st("lead"), "I build software with AI, then I make it sell.", 0, base + 52, 25, t["fg"])
+    # statement
+    s, _ = doc.text(st("lead"), LEAD, 0, base + 52, 25, t["fg"])
     o.append('<g>%s%s</g>' % (smil("opacity", [(0, 0), (1.0, 0), (1.6, 1, "io")], 1, once=True), s))
-    s, _ = doc.text(st("ui"), ROLES, 0, base + 83, 15, t["fg2"])
-    o.append('<g>%s%s</g>' % (smil("opacity", [(0, 0), (1.2, 0), (1.8, 1, "io")], 1, once=True), s))
 
     o.append(film(doc, FY))
     doc.add(*o)

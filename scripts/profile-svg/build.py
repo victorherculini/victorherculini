@@ -14,7 +14,7 @@ SECTIONS = {}
 def register():
     import hero
     SECTIONS["hero"] = hero.build
-    for mod, names in [("about", ["about"]), ("focus", ["focus"]), ("keys", ["builds"]),
+    for mod, names in [("about", ["about"]), ("keys", ["builds"]),
                        ("connect", ["connect", "connect-linkedin", "connect-email", "connect-instagram"]),
                        ("footer", ["footer"])]:
         try:

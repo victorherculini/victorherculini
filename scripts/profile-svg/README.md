@@ -21,9 +21,8 @@ python build.py hero about       # or only some
 | File | Section |
 | --- | --- |
 | `hero.py` | the name and the 20 s film (Idea, Prompt, Build, Ship) |
-| `about.py` | bio, map of Brazil, facts |
-| `focus.py` | What I do |
-| `keys.py` | What I build and operate (the keyboard) |
+| `about.py` | facts and the spinning globe that stops on Brazil |
+| `keys.py` | What I build (the keyboard that types prompts) |
 | `connect.py` | Get in touch and the three link buttons |
 | `footer.py` | footer |
 | `theme.py` | colours for the dark and light themes |
